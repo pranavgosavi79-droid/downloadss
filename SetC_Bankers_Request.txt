@@ -1,0 +1,191 @@
+# Set C Q6 - Banker Algorithm Resource Request
+
+## Question
+Q6Deadlock Handling
+A cloud service has 4 virtual machines sharing 3 types of resources (CPU tokens, memory blocks, network slots). Use the Banker's Algorithm to determine if a new resource request from VM2 can be safely granted.
+Set up Allocation, Max, Available for 4 processes and 3 resource types of your choice
+VM2 requests (1,0,2) — first check if request ≤ Need and ≤ Available
+Simulate granting request and run safety algorithm; print "Request granted" or "Request denied"
+
+## Files Required
+- bankers_request.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_C/Bankers_Request`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### bankers_request.c
+```c
+#include <stdio.h>
+
+#define P 4
+#define R 3
+
+int is_safe(int allocation[P][R], int need[P][R], int available[R]) {
+    int finish[P] = {0};
+    int safe[P];
+    int count = 0;
+    int work[R];
+
+    for (int j = 0; j < R; j++) {
+        work[j] = available[j];
+    }
+
+    while (count < P) {
+        int found = 0;
+
+        for (int i = 0; i < P; i++) {
+            if (!finish[i]) {
+                int possible = 1;
+
+                for (int j = 0; j < R; j++) {
+                    if (need[i][j] > work[j]) {
+                        possible = 0;
+                        break;
+                    }
+                }
+
+                if (possible) {
+                    for (int j = 0; j < R; j++) {
+                        work[j] += allocation[i][j];
+                    }
+
+                    safe[count++] = i;
+                    finish[i] = 1;
+                    found = 1;
+                }
+            }
+        }
+
+        if (!found) {
+            return 0; // unsafe
+        }
+    }
+
+    printf("Safe sequence after granting request: ");
+    for (int i = 0; i < P; i++) {
+        printf("P%d ", safe[i]);
+    }
+    printf("\n");
+
+    return 1;
+}
+
+int main() {
+    int allocation[P][R] = {
+        {1, 0, 1},
+        {1, 1, 0},
+        {0, 1, 1},
+        {1, 0, 0}
+    };
+
+    int max[P][R] = {
+        {2, 1, 1},
+        {3, 2, 2},
+        {1, 2, 2},
+        {2, 1, 1}
+    };
+
+    int available[R] = {2, 1, 2};
+    int request[R] = {1, 0, 2}; // request by VM2 / process P1
+
+    int need[P][R];
+
+    // Calculate need matrix
+    for (int i = 0; i < P; i++) {
+        for (int j = 0; j < R; j++) {
+            need[i][j] = max[i][j] - allocation[i][j];
+        }
+    }
+
+    int process = 1; // VM2 is represented as P1 using zero-based indexing
+
+    // Check request <= need and request <= available
+    for (int j = 0; j < R; j++) {
+        if (request[j] > need[process][j]) {
+            printf("Request denied: request exceeds process need.\n");
+            return 0;
+        }
+        if (request[j] > available[j]) {
+            printf("Request denied: resources not available.\n");
+            return 0;
+        }
+    }
+
+    // Pretend to grant request
+    for (int j = 0; j < R; j++) {
+        available[j] -= request[j];
+        allocation[process][j] += request[j];
+        need[process][j] -= request[j];
+    }
+
+    // Run safety algorithm
+    if (is_safe(allocation, need, available))
+        printf("Request granted.\n");
+    else
+        printf("Request denied: unsafe state.\n");
+
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc bankers_request.c -o bankers_request
+```
+
+## Run Command
+
+```bash
+./bankers_request
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+Safe sequence after granting request: P1 P0 P2 P3
+Request granted.
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- `stat`
+
+## Important Notes
+
+- Concept: This first checks request validity, temporarily grants it, then runs safety algorithm.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

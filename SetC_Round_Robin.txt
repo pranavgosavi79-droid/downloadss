@@ -1,0 +1,148 @@
+# Set C Q5 - Round Robin Scheduling
+
+## Question
+Q5CPU Scheduling
+A video rendering farm uses Round Robin scheduling with quantum = 3ms. Given 4 render jobs, simulate the scheduler and determine which job finishes first and the average turnaround time.
+Input: J1(bt=10), J2(bt=4), J3(bt=6), J4(bt=3) — all arrive at t=0
+Simulate Round Robin with time quantum=3: use a queue and decrement burst time each round
+Print completion time for each job and calculate average turnaround time
+
+## Files Required
+- round_robin.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_C/Round_Robin`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### round_robin.c
+```c
+#include <stdio.h>
+
+int main() {
+    int n = 4;
+    int burst[] = {10, 4, 6, 3};
+    int remaining[4];
+    int completion[4];
+    int quantum = 3;
+    int time = 0;
+
+    for (int i = 0; i < n; i++) {
+        remaining[i] = burst[i];
+        completion[i] = 0;
+    }
+
+    int finished;
+    printf("Gantt Chart: ");
+
+    do {
+        finished = 1;
+
+        for (int i = 0; i < n; i++) {
+            if (remaining[i] > 0) {
+                finished = 0;
+
+                printf("| J%d ", i + 1);
+
+                if (remaining[i] > quantum) {
+                    time += quantum;
+                    remaining[i] -= quantum;
+                } else {
+                    time += remaining[i];
+                    remaining[i] = 0;
+                    completion[i] = time;
+                }
+            }
+        }
+    } while (!finished);
+
+    printf("|\n");
+
+    float avg_tat = 0;
+    int first_job = 0;
+
+    printf("Job\tBT\tCT\tTAT\n");
+    for (int i = 0; i < n; i++) {
+        int turnaround = completion[i]; // arrival time is 0
+        avg_tat += turnaround;
+
+        if (completion[i] < completion[first_job]) {
+            first_job = i;
+        }
+
+        printf("J%d\t%d\t%d\t%d\n", i + 1, burst[i], completion[i], turnaround);
+    }
+
+    printf("\nJob finishing first = J%d\n", first_job + 1);
+    printf("Average Turnaround Time = %.2f\n", avg_tat / n);
+
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc round_robin.c -o round_robin
+```
+
+## Run Command
+
+```bash
+./round_robin
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+Gantt Chart: | J1 | J2 | J3 | J4 | J1 | J2 | J3 | J1 | J1 |
+Job	BT	CT	TAT
+J1	10	23	23
+J2	4	16	16
+J3	6	19	19
+J4	3	12	12
+
+Job finishing first = J4
+Average Turnaround Time = 17.50
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- Basic C functions such as `printf()` and loops.
+
+## Important Notes
+
+- Concept: Round Robin gives each process a fixed time quantum and cycles through ready queue.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

@@ -1,0 +1,145 @@
+# Set A Q3 - System Calls File Copy
+
+## Question
+Q3System Calls
+A file backup tool needs to copy a file from one location to another using only system calls (no standard C file functions). Simulate this for a file called source.txt.
+Use open(), read(), write(), and close() system calls only
+Handle errors for each system call and print appropriate messages
+Verify copy was successful using stat() to compare file sizes
+
+## Files Required
+- filecopy.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_A/System_Calls_File_Copy`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### filecopy.c
+```c
+#include <stdio.h>      // printf(), perror()
+#include <fcntl.h>      // open() flags
+#include <unistd.h>     // read(), write(), close()
+#include <stdlib.h>     // exit()
+#include <sys/stat.h>   // stat()
+
+int main() {
+    int source_fd, dest_fd;
+    char buffer[1024];
+    ssize_t bytes_read;
+
+    // Open source file in read-only mode
+    source_fd = open("source.txt", O_RDONLY);
+    if (source_fd < 0) {
+        perror("Error opening source.txt");
+        exit(1);
+    }
+
+    // Create destination file or overwrite if it already exists
+    dest_fd = open("destination.txt", O_CREAT | O_WRONLY | O_TRUNC, 0644);
+    if (dest_fd < 0) {
+        perror("Error creating destination.txt");
+        close(source_fd);
+        exit(1);
+    }
+
+    // Read data from source and write same data to destination
+    while ((bytes_read = read(source_fd, buffer, sizeof(buffer))) > 0) {
+        if (write(dest_fd, buffer, bytes_read) != bytes_read) {
+            perror("Error writing to destination.txt");
+            close(source_fd);
+            close(dest_fd);
+            exit(1);
+        }
+    }
+
+    if (bytes_read < 0) {
+        perror("Error reading source.txt");
+    }
+
+    close(source_fd);
+    close(dest_fd);
+
+    // Verify copy by comparing file sizes using stat()
+    struct stat src_stat, dst_stat;
+    stat("source.txt", &src_stat);
+    stat("destination.txt", &dst_stat);
+
+    printf("Source file size      = %ld bytes\n", src_stat.st_size);
+    printf("Destination file size = %ld bytes\n", dst_stat.st_size);
+
+    if (src_stat.st_size == dst_stat.st_size)
+        printf("File copied successfully.\n");
+    else
+        printf("File copy failed.\n");
+
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc filecopy.c -o filecopy
+```
+
+## Run Command
+
+```bash
+echo "Hello OS Lab" > source.txt
+./filecopy
+```
+
+## Sample Input
+
+source.txt contains: Hello OS Lab
+
+## Sample Output
+
+```text
+Source file size      = 13 bytes
+Destination file size = 13 bytes
+File copied successfully.
+Hello OS Lab
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- `open`
+- `read`
+- `write`
+- `close`
+- `stat`
+
+## Important Notes
+
+- Concept: This program uses low-level Linux system calls instead of standard C file functions like fopen() and fprintf().
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

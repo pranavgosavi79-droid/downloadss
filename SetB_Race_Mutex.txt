@@ -1,0 +1,136 @@
+# Set B Q4 - Race Condition and Mutex
+
+## Question
+Q4Multithreading
+An e-commerce site runs two threads: one generates order IDs and the other logs them. Both access a shared counter. Demonstrate a race condition and then fix it using a mutex lock.
+First run 2 threads incrementing a shared counter 5000 times without mutex and observe incorrect result
+Add pthread_mutex_lock() and pthread_mutex_unlock() around the critical section
+Re-run and verify final counter equals 10000
+
+## Files Required
+- race_mutex.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_B/Race_Mutex`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### race_mutex.c
+```c
+#include <stdio.h>
+#include <pthread.h>
+
+#define LOOP 5000
+
+int counter = 0;
+pthread_mutex_t lock;
+
+// Increment without mutex: race condition may occur
+void* increment_without_mutex(void* arg) {
+    for (int i = 0; i < LOOP; i++) {
+        counter++;
+    }
+    return NULL;
+}
+
+// Increment with mutex: safe critical section
+void* increment_with_mutex(void* arg) {
+    for (int i = 0; i < LOOP; i++) {
+        pthread_mutex_lock(&lock);
+        counter++;
+        pthread_mutex_unlock(&lock);
+    }
+    return NULL;
+}
+
+int main() {
+    pthread_t t1, t2;
+
+    // Part 1: without mutex
+    counter = 0;
+    pthread_create(&t1, NULL, increment_without_mutex, NULL);
+    pthread_create(&t2, NULL, increment_without_mutex, NULL);
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+    printf("Without mutex counter = %d (expected 10000, may vary)\n", counter);
+
+    // Part 2: with mutex
+    counter = 0;
+    pthread_mutex_init(&lock, NULL);
+
+    pthread_create(&t1, NULL, increment_with_mutex, NULL);
+    pthread_create(&t2, NULL, increment_with_mutex, NULL);
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+
+    printf("With mutex counter    = %d (expected 10000)\n", counter);
+
+    pthread_mutex_destroy(&lock);
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc race_mutex.c -o race_mutex -pthread
+```
+
+## Run Command
+
+```bash
+./race_mutex
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+Without mutex counter = 9874 (expected 10000, may vary)
+With mutex counter    = 10000 (expected 10000)
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- `pthread_create`
+- `pthread_join`
+- `pthread_mutex_init`
+- `pthread_mutex_lock`
+- `pthread_mutex_unlock`
+- `read`
+
+## Important Notes
+
+- Concept: Race condition occurs when multiple threads update shared variable at same time. Mutex protects critical section.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

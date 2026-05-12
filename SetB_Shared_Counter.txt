@@ -1,0 +1,151 @@
+# Set B Q7 - Shared Memory Counter with Semaphore
+
+## Question
+Q7Shared Memory
+A stock trading system requires a fast counter shared between a price-update process and a monitoring process. Use shared memory and semaphores to safely increment and read a shared stock price counter.
+Create shared memory segment for an integer counter using shmget() and shmat()
+Writer process increments counter 10 times with a small delay
+Reader process reads and prints counter value every iteration; both terminate cleanly
+
+## Files Required
+- shared_counter.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_B/Shared_Counter`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### shared_counter.c
+```c
+#include <stdio.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+#include <sys/wait.h>
+#include <semaphore.h>
+
+struct SharedData {
+    int counter;
+    sem_t mutex; // process-shared semaphore
+};
+
+int main() {
+    int shmid = shmget(1234, sizeof(struct SharedData), 0666 | IPC_CREAT);
+    if (shmid < 0) {
+        perror("shmget failed");
+        exit(1);
+    }
+
+    struct SharedData *shared = (struct SharedData*)shmat(shmid, NULL, 0);
+    if (shared == (void*)-1) {
+        perror("shmat failed");
+        exit(1);
+    }
+
+    shared->counter = 0;
+    sem_init(&shared->mutex, 1, 1); // pshared=1 means shared between processes
+
+    pid_t pid = fork();
+
+    if (pid == 0) {
+        // Reader process
+        for (int i = 0; i < 10; i++) {
+            sem_wait(&shared->mutex);
+            printf("Reader read counter = %d\n", shared->counter);
+            sem_post(&shared->mutex);
+            sleep(1);
+        }
+        shmdt(shared);
+    } else {
+        // Writer process
+        for (int i = 0; i < 10; i++) {
+            sem_wait(&shared->mutex);
+            shared->counter++;
+            printf("Writer updated counter = %d\n", shared->counter);
+            sem_post(&shared->mutex);
+            sleep(1);
+        }
+
+        wait(NULL);
+        sem_destroy(&shared->mutex);
+        shmdt(shared);
+        shmctl(shmid, IPC_RMID, NULL);
+    }
+
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc shared_counter.c -o shared_counter -pthread
+```
+
+## Run Command
+
+```bash
+./shared_counter
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+Writer updated counter = 1
+Reader read counter = 1
+...
+Writer updated counter = 10
+Reader read counter = 10
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- `sem_init`
+- `sem_wait`
+- `sem_post`
+- `sem_destroy`
+- `fork`
+- `wait`
+- `read`
+- `shmget`
+- `shmat`
+- `shmdt`
+- `shmctl`
+
+## Important Notes
+
+- Concept: Semaphore protects shared counter so writer and reader do not access it simultaneously.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

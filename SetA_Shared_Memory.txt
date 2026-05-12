@@ -1,0 +1,173 @@
+# Set A Q7 - System V Shared Memory
+
+## Question
+Q7Shared Memory
+A weather station wants to share real-time temperature readings between a sensor process (writer) and a display process (reader) without using files.
+Write a producer program that creates shared memory using shmget() and writes 5 temperature values
+Write a consumer program that attaches to the same segment and reads the values
+Detach and destroy shared memory after use with shmdt() and shmctl()
+
+## Files Required
+- consumer.c
+- producer.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_A/Shared_Memory`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### consumer.c
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+
+#define KEY 1234
+#define COUNT 5
+
+int main() {
+    // Get existing shared memory segment
+    int shmid = shmget(KEY, COUNT * sizeof(int), 0666);
+    if (shmid < 0) {
+        perror("shmget failed. Run producer first");
+        exit(1);
+    }
+
+    // Attach shared memory
+    int *temperature = (int *)shmat(shmid, NULL, 0);
+    if (temperature == (int *)-1) {
+        perror("shmat failed");
+        exit(1);
+    }
+
+    // Read values written by producer
+    for (int i = 0; i < COUNT; i++) {
+        printf("Consumer read temperature[%d] = %d\n", i, temperature[i]);
+    }
+
+    // Detach shared memory
+    shmdt(temperature);
+
+    // Destroy shared memory segment
+    shmctl(shmid, IPC_RMID, NULL);
+
+    printf("Shared memory destroyed.\n");
+    return 0;
+}
+```
+
+### producer.c
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/ipc.h>
+#include <sys/shm.h>
+
+#define KEY 1234
+#define COUNT 5
+
+int main() {
+    // Create shared memory segment for 5 integers
+    int shmid = shmget(KEY, COUNT * sizeof(int), 0666 | IPC_CREAT);
+    if (shmid < 0) {
+        perror("shmget failed");
+        exit(1);
+    }
+
+    // Attach shared memory to process address space
+    int *temperature = (int *)shmat(shmid, NULL, 0);
+    if (temperature == (int *)-1) {
+        perror("shmat failed");
+        exit(1);
+    }
+
+    // Write 5 temperature readings
+    for (int i = 0; i < COUNT; i++) {
+        temperature[i] = 25 + i;
+        printf("Producer wrote temperature[%d] = %d\n", i, temperature[i]);
+    }
+
+    // Detach shared memory
+    shmdt(temperature);
+
+    printf("Producer finished. Now run consumer.\n");
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc producer.c -o producer
+gcc consumer.c -o consumer
+```
+
+## Run Command
+
+```bash
+./producer
+./consumer
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+Producer wrote temperature[0] = 25
+Producer wrote temperature[1] = 26
+Producer wrote temperature[2] = 27
+Producer wrote temperature[3] = 28
+Producer wrote temperature[4] = 29
+Producer finished. Now run consumer.
+Consumer read temperature[0] = 25
+Consumer read temperature[1] = 26
+Consumer read temperature[2] = 27
+Consumer read temperature[3] = 28
+Consumer read temperature[4] = 29
+Shared memory destroyed.
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- `read`
+- `shmget`
+- `shmat`
+- `shmdt`
+- `shmctl`
+
+## Important Notes
+
+- Concept: Run producer first, then consumer. Producer writes values; consumer reads and removes shared memory.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

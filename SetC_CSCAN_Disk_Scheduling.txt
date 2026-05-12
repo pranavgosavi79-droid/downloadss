@@ -1,0 +1,110 @@
+# Set C Q9 - C-SCAN Disk Scheduling
+
+## Question
+Q9Disk Scheduling
+A cloud backup service receives disk I/O requests at tracks: 55, 58, 39, 18, 90, 160, 150, 38, 184. Head starts at 100 moving toward lower tracks. Apply C-SCAN algorithm and find total head movement.
+Implement C-SCAN: head moves in one direction, jumps to opposite end, continues same direction
+Print service order and mark where the head jumps
+Calculate total head movement including the jump distance
+
+## Files Required
+- cscan.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_C/C_SCAN`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### cscan.c
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int main() {
+    int head = 100;
+
+    // C-SCAN moving toward lower tracks.
+    // Service lower requests in descending order, go to 0,
+    // jump to 199, then continue descending.
+    int order[] = {90, 58, 55, 39, 38, 18, 0, 199, 184, 160, 150};
+    int n = 11;
+    int total = 0;
+
+    printf("C-SCAN Order: %d", head);
+
+    for (int i = 0; i < n; i++) {
+        total += abs(head - order[i]);
+
+        if (head == 0 && order[i] == 199) {
+            printf(" --jump--> %d", order[i]);
+        } else {
+            printf(" -> %d", order[i]);
+        }
+
+        head = order[i];
+    }
+
+    printf("\nTotal Head Movement including jump = %d\n", total);
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc cscan.c -o cscan
+```
+
+## Run Command
+
+```bash
+./cscan
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+C-SCAN Order: 100 -> 90 -> 58 -> 55 -> 39 -> 38 -> 18 -> 0 --jump--> 199 -> 184 -> 160 -> 150
+Total Head Movement including jump = 348
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- Basic C functions such as `printf()` and loops.
+
+## Important Notes
+
+- Concept: C-SCAN moves in one direction only. After reaching one end, it jumps to the opposite end and continues same direction.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

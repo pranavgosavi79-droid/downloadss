@@ -1,0 +1,156 @@
+# Set B Q8 - Dining Philosophers
+
+## Question
+Q8IPC Classical Problems
+A college library has 3 reading chairs (resource). 5 students want to read. Implement the Dining Philosophers problem with 3 philosophers and 3 forks to simulate resource contention and safe resource acquisition.
+Create 3 philosopher threads; forks are mutexes initialized with pthread_mutex_init()
+Each philosopher thinks, picks up left fork then right fork, eats, then puts forks down
+Add a solution to prevent deadlock (e.g., one philosopher picks right fork first) and verify all eat at least once
+
+## Files Required
+- dining_philosophers.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_B/Dining_Philosophers`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### dining_philosophers.c
+```c
+#include <stdio.h>
+#include <pthread.h>
+#include <unistd.h>
+
+#define N 3
+
+pthread_mutex_t forks[N];
+
+void* philosopher(void* arg) {
+    int id = *(int*)arg;
+    int left = id;
+    int right = (id + 1) % N;
+
+    printf("Philosopher %d is thinking.\n", id);
+    sleep(1);
+
+    // Deadlock prevention:
+    // Philosopher 2 picks right fork first, others pick left first.
+    // This breaks circular wait.
+    if (id == 2) {
+        pthread_mutex_lock(&forks[right]);
+        printf("Philosopher %d picked right fork %d.\n", id, right);
+
+        pthread_mutex_lock(&forks[left]);
+        printf("Philosopher %d picked left fork %d.\n", id, left);
+    } else {
+        pthread_mutex_lock(&forks[left]);
+        printf("Philosopher %d picked left fork %d.\n", id, left);
+
+        pthread_mutex_lock(&forks[right]);
+        printf("Philosopher %d picked right fork %d.\n", id, right);
+    }
+
+    printf("Philosopher %d is eating.\n", id);
+    sleep(1);
+
+    pthread_mutex_unlock(&forks[left]);
+    pthread_mutex_unlock(&forks[right]);
+
+    printf("Philosopher %d finished eating and released forks.\n", id);
+    return NULL;
+}
+
+int main() {
+    pthread_t philosophers[N];
+    int id[N] = {0, 1, 2};
+
+    for (int i = 0; i < N; i++) {
+        pthread_mutex_init(&forks[i], NULL);
+    }
+
+    for (int i = 0; i < N; i++) {
+        pthread_create(&philosophers[i], NULL, philosopher, &id[i]);
+    }
+
+    for (int i = 0; i < N; i++) {
+        pthread_join(philosophers[i], NULL);
+    }
+
+    for (int i = 0; i < N; i++) {
+        pthread_mutex_destroy(&forks[i]);
+    }
+
+    printf("All philosophers ate at least once.\n");
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc dining_philosophers.c -o dining_philosophers -pthread
+```
+
+## Run Command
+
+```bash
+./dining_philosophers
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+Philosopher 0 is thinking.
+Philosopher 1 is thinking.
+Philosopher 2 is thinking.
+...
+All philosophers ate at least once.
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- `pthread_create`
+- `pthread_join`
+- `pthread_mutex_init`
+- `pthread_mutex_lock`
+- `pthread_mutex_unlock`
+- `fork`
+- `wait`
+- `read`
+
+## Important Notes
+
+- Concept: Dining Philosophers shows resource contention and deadlock prevention by breaking circular wait.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

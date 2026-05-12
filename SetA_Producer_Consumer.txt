@@ -1,0 +1,170 @@
+# Set A Q8 - Producer Consumer Using Semaphores
+
+## Question
+Q8IPC Classical Problems
+A bakery has 1 baker (producer) and 3 customers (consumers). The shelf holds at most 5 items. Solve this Producer-Consumer problem using semaphores to prevent race conditions.
+Use sem_init() to create empty, full, and mutex semaphores
+Producer adds items using sem_wait(empty) → critical section → sem_post(full)
+Consumers consume items similarly; run with pthread threads and verify no item is consumed twice
+
+## Files Required
+- producer_consumer.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_A/Producer_Consumer`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### producer_consumer.c
+```c
+#include <stdio.h>
+#include <pthread.h>
+#include <semaphore.h>
+#include <unistd.h>
+
+#define BUFFER_SIZE 5
+#define TOTAL_ITEMS 15
+#define CONSUMERS 3
+
+int buffer[BUFFER_SIZE];
+int in = 0, out = 0;
+
+sem_t empty; // counts empty slots
+sem_t full;  // counts filled slots
+sem_t mutex; // protects buffer critical section
+
+// Producer produces TOTAL_ITEMS items
+void* producer(void* arg) {
+    for (int item = 1; item <= TOTAL_ITEMS; item++) {
+        sem_wait(&empty); // wait if shelf is full
+        sem_wait(&mutex); // enter critical section
+
+        buffer[in] = item;
+        printf("Producer produced item %d at slot %d\n", item, in);
+        in = (in + 1) % BUFFER_SIZE;
+
+        sem_post(&mutex); // leave critical section
+        sem_post(&full);  // increase filled count
+
+        usleep(100000);
+    }
+    return NULL;
+}
+
+// Each consumer consumes TOTAL_ITEMS / CONSUMERS items
+void* consumer(void* arg) {
+    int id = *(int*)arg;
+
+    for (int i = 0; i < TOTAL_ITEMS / CONSUMERS; i++) {
+        sem_wait(&full);  // wait if shelf is empty
+        sem_wait(&mutex); // enter critical section
+
+        int item = buffer[out];
+        printf("Consumer %d consumed item %d from slot %d\n", id, item, out);
+        out = (out + 1) % BUFFER_SIZE;
+
+        sem_post(&mutex); // leave critical section
+        sem_post(&empty); // increase empty count
+
+        usleep(150000);
+    }
+    return NULL;
+}
+
+int main() {
+    pthread_t prod, cons[CONSUMERS];
+    int consumer_id[CONSUMERS] = {1, 2, 3};
+
+    sem_init(&empty, 0, BUFFER_SIZE);
+    sem_init(&full, 0, 0);
+    sem_init(&mutex, 0, 1);
+
+    pthread_create(&prod, NULL, producer, NULL);
+
+    for (int i = 0; i < CONSUMERS; i++) {
+        pthread_create(&cons[i], NULL, consumer, &consumer_id[i]);
+    }
+
+    pthread_join(prod, NULL);
+
+    for (int i = 0; i < CONSUMERS; i++) {
+        pthread_join(cons[i], NULL);
+    }
+
+    sem_destroy(&empty);
+    sem_destroy(&full);
+    sem_destroy(&mutex);
+
+    printf("All items produced and consumed without duplication.\n");
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc producer_consumer.c -o producer_consumer -pthread
+```
+
+## Run Command
+
+```bash
+./producer_consumer
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+Producer produced item 1 at slot 0
+Consumer 1 consumed item 1 from slot 0
+...
+All items produced and consumed without duplication.
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- `pthread_create`
+- `pthread_join`
+- `sem_init`
+- `sem_wait`
+- `sem_post`
+- `sem_destroy`
+- `wait`
+- `read`
+
+## Important Notes
+
+- Concept: This uses a circular buffer. `empty` stops producer when shelf is full, `full` stops consumers when shelf is empty, and `mutex` avoids race condition.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

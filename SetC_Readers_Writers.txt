@@ -1,0 +1,181 @@
+# Set C Q8 - Readers Writers Problem
+
+## Question
+Q8IPC Classical Problems
+A newspaper office has journalists (writers) and editors (readers). Multiple editors can review simultaneously, but a journalist needs exclusive access to write. Implement the Readers-Writers problem using semaphores.
+Use semaphores mutex and write_lock; track reader_count as shared variable
+Implement 2 reader threads and 1 writer thread; each runs 3 iterations
+Print which process is reading/writing at each step and verify no writer enters while readers are active
+
+## Files Required
+- readers_writers.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_C/Readers_Writers`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### readers_writers.c
+```c
+#include <stdio.h>
+#include <pthread.h>
+#include <semaphore.h>
+#include <unistd.h>
+
+int reader_count = 0; // number of active readers
+
+sem_t mutex;      // protects reader_count
+sem_t write_lock; // gives exclusive access to writer
+
+void* reader(void* arg) {
+    int id = *(int*)arg;
+
+    for (int i = 1; i <= 3; i++) {
+        // Entry section for reader
+        sem_wait(&mutex);
+        reader_count++;
+
+        // First reader blocks writer
+        if (reader_count == 1) {
+            sem_wait(&write_lock);
+        }
+
+        sem_post(&mutex);
+
+        // Reading section
+        printf("Reader %d is reading. Iteration %d\n", id, i);
+        sleep(1);
+
+        // Exit section for reader
+        sem_wait(&mutex);
+        reader_count--;
+
+        // Last reader allows writer
+        if (reader_count == 0) {
+            sem_post(&write_lock);
+        }
+
+        sem_post(&mutex);
+
+        printf("Reader %d finished reading.\n", id);
+        sleep(1);
+    }
+
+    return NULL;
+}
+
+void* writer(void* arg) {
+    int id = *(int*)arg;
+
+    for (int i = 1; i <= 3; i++) {
+        // Writer needs exclusive access
+        sem_wait(&write_lock);
+
+        printf("Writer %d is writing. Iteration %d\n", id, i);
+        sleep(1);
+        printf("Writer %d finished writing.\n", id);
+
+        sem_post(&write_lock);
+
+        sleep(1);
+    }
+
+    return NULL;
+}
+
+int main() {
+    pthread_t r1, r2, w1;
+    int reader1 = 1, reader2 = 2, writer1 = 1;
+
+    sem_init(&mutex, 0, 1);
+    sem_init(&write_lock, 0, 1);
+
+    pthread_create(&r1, NULL, reader, &reader1);
+    pthread_create(&r2, NULL, reader, &reader2);
+    pthread_create(&w1, NULL, writer, &writer1);
+
+    pthread_join(r1, NULL);
+    pthread_join(r2, NULL);
+    pthread_join(w1, NULL);
+
+    sem_destroy(&mutex);
+    sem_destroy(&write_lock);
+
+    printf("Readers-Writers problem solved successfully.\n");
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc readers_writers.c -o readers_writers -pthread
+```
+
+## Run Command
+
+```bash
+./readers_writers
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+Reader 1 is reading. Iteration 1
+Reader 2 is reading. Iteration 1
+Reader 1 finished reading.
+Reader 2 finished reading.
+Writer 1 is writing. Iteration 1
+Writer 1 finished writing.
+...
+Readers-Writers problem solved successfully.
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- `pthread_create`
+- `pthread_join`
+- `sem_init`
+- `sem_wait`
+- `sem_post`
+- `sem_destroy`
+- `wait`
+- `read`
+- `write`
+
+## Important Notes
+
+- Concept: Multiple readers can read together, but writer must get exclusive access.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

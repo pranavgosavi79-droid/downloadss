@@ -1,0 +1,159 @@
+# Set A Q6 - Banker Algorithm Safety Check
+
+## Question
+Q6Deadlock Handling
+A printing company has 3 printers and 4 scanner units shared by 4 departments. Detect if the current resource allocation state is safe using the Banker's Algorithm.
+Define Allocation, Max, and Available matrices for 4 processes and 2 resource types
+Implement the safety algorithm to find a safe sequence
+Print "Safe sequence: " or "System is in deadlock" based on result
+
+## Files Required
+- banker.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_A/Bankers_Algorithm`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### banker.c
+```c
+#include <stdio.h>
+
+#define P 4
+#define R 2
+
+int main() {
+    // Allocation matrix: currently allocated resources
+    int allocation[P][R] = {
+        {1, 0},
+        {0, 1},
+        {1, 1},
+        {0, 0}
+    };
+
+    // Max matrix: maximum resources each process may need
+    int max[P][R] = {
+        {2, 1},
+        {1, 2},
+        {2, 2},
+        {1, 1}
+    };
+
+    // Available resources
+    int available[R] = {1, 1};
+
+    int need[P][R];
+    int finish[P] = {0};
+    int safe_sequence[P];
+    int count = 0;
+
+    // Need = Max - Allocation
+    for (int i = 0; i < P; i++) {
+        for (int j = 0; j < R; j++) {
+            need[i][j] = max[i][j] - allocation[i][j];
+        }
+    }
+
+    // Safety algorithm
+    while (count < P) {
+        int found = 0;
+
+        for (int i = 0; i < P; i++) {
+            if (finish[i] == 0) {
+                int can_finish = 1;
+
+                // Check if process need is less than or equal to available
+                for (int j = 0; j < R; j++) {
+                    if (need[i][j] > available[j]) {
+                        can_finish = 0;
+                        break;
+                    }
+                }
+
+                if (can_finish) {
+                    // Process finishes and releases allocated resources
+                    for (int j = 0; j < R; j++) {
+                        available[j] += allocation[i][j];
+                    }
+
+                    safe_sequence[count++] = i;
+                    finish[i] = 1;
+                    found = 1;
+                }
+            }
+        }
+
+        if (!found) {
+            printf("System is in deadlock / unsafe state.\n");
+            return 0;
+        }
+    }
+
+    printf("Safe sequence: ");
+    for (int i = 0; i < P; i++) {
+        printf("P%d ", safe_sequence[i]);
+    }
+    printf("\n");
+
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc banker.c -o banker
+```
+
+## Run Command
+
+```bash
+./banker
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+Safe sequence: P0 P1 P2 P3
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- `stat`
+
+## Important Notes
+
+- Concept: Banker’s Algorithm checks whether all processes can finish in some safe order.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.

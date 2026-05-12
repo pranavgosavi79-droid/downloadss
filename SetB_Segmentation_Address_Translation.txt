@@ -1,0 +1,126 @@
+# Set B Q10 - Segmentation Address Translation
+
+## Question
+Q10Memory Address Translation
+A game running in a virtual machine uses segmentation. Each segment has a base and limit. Translate virtual addresses to physical addresses and detect any out-of-bounds access.
+Define 3 segments: Code (base=1000, limit=400), Data (base=2000, limit=500), Stack (base=3000, limit=300)
+For requests (segment=0,offset=200), (segment=1,offset=600), (segment=2,offset=150) — compute physical address or print "Segmentation fault"
+Print result for each access with reason for fault if applicable
+
+## Files Required
+- segmentation.c
+
+## Step-by-Step Instructions
+
+1. Open Linux terminal.
+
+2. Create/open a folder for this experiment, for example: `Set_B/Segmentation`.
+
+3. Create the following file(s) exactly with the given names.
+
+4. Copy the code given below into the matching file name.
+
+5. Run the compilation commands in the same folder.
+
+6. Run the program using the run command.
+
+7. Compare your output with the sample output. Minor ordering differences are possible in thread/process programs.
+
+
+
+## Complete Code
+
+### segmentation.c
+```c
+#include <stdio.h>
+
+struct Segment {
+    int base;
+    int limit;
+};
+
+int main() {
+    struct Segment segment[3] = {
+        {1000, 400}, // Code
+        {2000, 500}, // Data
+        {3000, 300}  // Stack
+    };
+
+    char *name[] = {"Code", "Data", "Stack"};
+
+    int request[3][2] = {
+        {0, 200},
+        {1, 600},
+        {2, 150}
+    };
+
+    for (int i = 0; i < 3; i++) {
+        int seg_no = request[i][0];
+        int offset = request[i][1];
+
+        printf("Request: Segment=%s, Offset=%d\n", name[seg_no], offset);
+
+        // Valid if offset is less than segment limit
+        if (offset < segment[seg_no].limit) {
+            int physical = segment[seg_no].base + offset;
+            printf("Physical Address = %d\n\n", physical);
+        } else {
+            printf("Segmentation fault: offset %d exceeds limit %d\n\n",
+                   offset, segment[seg_no].limit);
+        }
+    }
+
+    return 0;
+}
+```
+
+## Compilation Command
+
+```bash
+gcc segmentation.c -o segmentation
+```
+
+## Run Command
+
+```bash
+./segmentation
+```
+
+## Sample Input
+
+Not applicable / values are predefined in code.
+
+## Sample Output
+
+```text
+Request: Segment=Code, Offset=200
+Physical Address = 1200
+
+Request: Segment=Data, Offset=600
+Segmentation fault: offset 600 exceeds limit 500
+
+Request: Segment=Stack, Offset=150
+Physical Address = 3150
+```
+
+## Explanation of Output
+
+The output shows the required result for this experiment. For CPU scheduling and memory/disk programs, values come from the fixed input given in the question. For thread/process/shared-memory programs, message order can vary because the operating system schedules threads and processes differently each time.
+
+## Important Functions Used
+
+- Basic C functions such as `printf()` and loops.
+
+## Important Notes
+
+- Concept: Segmentation uses base + offset if offset is within limit.
+
+- Code is beginner-friendly and contains comments.
+
+- Run commands from inside this folder.
+
+- Use Linux terminal for best compatibility.
+
+- Run all commands from the same folder where the source files are saved.
+
+- On Linux, use `-pthread` for pthread/semaphore programs and `-lm` for math functions when required.
